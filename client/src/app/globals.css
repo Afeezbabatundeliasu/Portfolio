@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Design tokens from the Figma/canvas design */
+@theme {
+  --color-forest-950: #071f17;
+  --color-forest-900: #0a2a1f; /* page background */
+  --color-forest-800: #0f3628; /* surfaces, image placeholders */
+  --color-forest-600: #2e8c62; /* spotlight glow */
+  --color-mist-100: #e9f2ec;   /* headings, primary text (15:1 on bg) */
+  --color-mist-300: #a7c2b4;   /* body text (8.6:1) */
+  --color-mist-500: #7fa391;   /* muted labels (5.6:1) */
+  --color-mist-700: #5f8574;   /* lines */
+  --color-gold-400: #e3c46f;   /* accent (9:1) */
+
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-forest-900);
+  color: var(--color-mist-300);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-gold-400);
+  color: var(--color-forest-950);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Name reveal: letters rise in one after another ---------- */
+.name-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em);
+  animation: letter-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes letter-rise {
+  to { opacity: 1; transform: none; }
+}
+
+/* Gold line that draws under the job title */
+.title-underline {
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: draw-line 0.6s 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes draw-line {
+  to { transform: scaleX(1); }
+}
+
+/* ---------- Scroll reveal (toggled by <Reveal>) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Hovering one card fades the others (desktop only) ---------- */
+.dim-item {
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .dim-list:hover > .dim-item { opacity: 0.5; }
+  .dim-list > .dim-item:hover { opacity: 1; }
+}
+
+/* ---------- Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .name-letter, .title-underline { animation: none; opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
