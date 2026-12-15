@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { change, getAdminData, login, logout, type AdminData, type Change } from "@/features/admin/api";
 import { ApiError } from "@/lib/api";
+import { EyeIcon } from "../icons";
 import { ExperienceEditor, ProfileEditor, ProjectEditor } from "./editors";
 import { Button, inputClass } from "./fields";
 import { MessagesPanel, ReviewsPanel } from "./inbox";
@@ -34,6 +35,7 @@ export function AdminApp() {
 function Login() {
   const client = useQueryClient();
   const [password, setPassword] = useState("");
+  const [shown, setShown] = useState(false);
   const signIn = useMutation({ mutationFn: login, onSuccess: () => client.resetQueries({ queryKey: ["admin"] }) });
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -47,7 +49,26 @@ function Login() {
         <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden />
         <div>
           <label htmlFor="password" className="text-sm font-semibold text-mist-100">Password</label>
-          <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+          <div className="relative">
+            <input
+              id="password"
+              type={shown ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`${inputClass} pr-12 [&::-ms-reveal]:hidden`}
+            />
+            <button
+              type="button"
+              onClick={() => setShown((v) => !v)}
+              aria-label={shown ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-lg text-mist-300 transition-colors hover:text-gold-400"
+            >
+              <EyeIcon off={shown} className="size-5" />
+            </button>
+          </div>
         </div>
         {signIn.isError && <p role="alert" className="text-sm text-red-300">{signIn.error.message}</p>}
         <Button type="submit" kind="primary" disabled={signIn.isPending || !password}>{signIn.isPending ? "Signing in…" : "Sign in"}</Button>
