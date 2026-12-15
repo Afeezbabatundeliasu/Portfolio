@@ -4,6 +4,8 @@ import { LinkedText } from "@/components/linked-text";
 import { Footer } from "@/components/footer";
 import { ProjectList } from "@/components/project-list";
 import { Reveal } from "@/components/reveal";
+import { ReviewForm } from "@/components/review-form";
+import { ReviewList } from "@/components/review-list";
 import { Sidebar } from "@/components/sidebar";
 import { ArrowLink, Section } from "@/components/ui/section";
 import { getContent } from "@/lib/content";
@@ -11,7 +13,7 @@ import { getContent } from "@/lib/content";
 export const revalidate = 600; // rebuild the page with fresh content at most every 10 min
 
 export default async function Home() {
-  const { profile, experiences, projects } = await getContent();
+  const { profile, experiences, projects, reviews } = await getContent();
   const featured = projects.filter((p) => p.featured);
 
   return (
@@ -24,7 +26,7 @@ export default async function Home() {
       </a>
 
       <div className="lg:flex lg:justify-between lg:gap-4">
-        <Sidebar profile={profile} />
+        <Sidebar profile={profile} showReviews={!!reviews} />
 
         <main id="content" className="pt-20 lg:w-[52%] lg:py-24">
           <Section id="about" title="About">
@@ -50,6 +52,13 @@ export default async function Home() {
             <ProjectList items={featured} />
             <ArrowLink href="/archive">View full project archive</ArrowLink>
           </Section>
+
+          {reviews && (
+            <Section id="reviews" title="Reviews">
+              <ReviewList items={reviews} />
+              <ReviewForm />
+            </Section>
+          )}
 
           <Section id="contact" title="Contact">
             <Reveal>

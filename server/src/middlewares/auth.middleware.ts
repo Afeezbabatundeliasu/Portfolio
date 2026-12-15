@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { timingSafeEqual } from "node:crypto";
 import { keys } from "../config/keys.js";
 import { sendError } from "../lib/responseHandler.js";
+import { SESSION_COOKIE, sessionValid } from "../lib/session.js";
 
 // Simple bearer-token check for owner-only endpoints (e.g. clearing the cache).
 export function requireAdminToken(req: Request, res: Response, next: NextFunction) {
@@ -17,4 +18,25 @@ export function requireAdminToken(req: Request, res: Response, next: NextFunctio
     return;
   }
   next();
+}
+
+// Admin page: checks the signed session cookie set at login.
+export function requireAdminSession(req: Request, res: Response, next: NextFunction) {
+  const token = (req.headers.cookie ?? "")
+    .split(/;\s*/)
+    .find((c) => c.startsWith(`${SESSION_COOKIE}=`))
+    ?.slice(SESSION_COOKIE.length + 1);
+  if (!token || !sessionValid(decodeURIComponentSafe(token))) {
+    sendError(res, "Please sign in.", 401);
+    return;
+  }
+  next();
+}
+
+function decodeURIComponentSafe(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return "";
+  }
 }

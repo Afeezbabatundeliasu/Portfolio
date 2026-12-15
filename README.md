@@ -25,10 +25,11 @@ Paystack and sessions aren't used: a portfolio takes no payments or logins.
 # 1. Supabase: new project → SQL Editor → run, in order:
 #    server/supabase/migrations/0001_init.sql
 #    server/supabase/seed.sql
+#    server/supabase/migrations/0002_reviews_admin.sql
 
 # 2. API
 cd server
-cp .env.example .env      # Supabase URL + service-role key, Brevo, ADMIN_TOKEN
+cp .env.example .env      # Supabase URL + service-role key, Brevo, ADMIN_TOKEN, ADMIN_PASSWORD
 npm install
 npm run dev               # http://localhost:4000/health
 
@@ -41,11 +42,21 @@ npm run dev               # http://localhost:3000
 
 The site works without the API: if `API_URL` is empty or the API is down, it shows the built-in content in `client/src/lib/content.ts`.
 
-## Editing content
+## Admin page
+
+Go to `/admin` on your site and sign in with `ADMIN_PASSWORD` (set in the API's environment, 12+ characters; changing it signs everyone out).
+
+- **Reviews:** visitors send them from the home page. They stay hidden until you approve them; you can take them down or delete them any time.
+- **Projects, Experience, Bio & links:** add, edit, hide or delete. Screenshots upload to the `project-images` bucket in Supabase Storage.
+- **Messages:** everything sent through the contact form.
+
+Changes show on the site straight away. The database needs `server/supabase/migrations/0002_reviews_admin.sql` (run it once).
+
+## Editing content directly in Supabase
 
 1. Supabase → Table Editor → `profile`, `experiences` or `projects`.
    - `projects.featured = true` shows a project on the home page; every visible project is in `/archive`.
-   - `projects.images`: Cloudinary URLs of 16:10 screenshots. The first is the cover; hovering the card cycles through the rest.
+   - `projects.images`: Cloudinary URLs of 16:10 screenshots. The box beside each project slides through them automatically. They can be links, or files in `client/public/projects/` written as `/projects/name.webp`.
    - `profile.socials`: `{"github", "linkedin", "instagram", "x", "phone", "email"}`. Empty ones are hidden.
    - `profile.resume_url`: when set, "View full résumé" appears.
    - `profile.about`: any project title you write here (e.g. "FBI Collections", "TaskDuty") becomes a link to that project's live site automatically.
@@ -79,4 +90,4 @@ Already ran `seed.sql`? Run the files in `server/supabase/updates/` in date orde
 - "Gold grid reveal" spotlight follows the mouse (mouse devices only).
 - Nav line grows and turns gold for the section in view (desktop).
 - Cards fade up as they scroll in; hovering one dims the others (desktop).
-- Project thumbnail cycles screenshots on hover; arrows nudge on hover.
+- Project thumbnails slide through their screenshots every few seconds (paused while the card is hovered); arrows nudge on hover.

@@ -34,9 +34,13 @@ export type Project = {
   featured: boolean;
 };
 
-export type Content = { profile: Profile; experiences: Experience[]; projects: Project[] };
+export type Review = { id: string; name: string; role: string | null; rating: number; message: string };
+
+// reviews is null until the reviews table exists (server/supabase/migrations/0002_reviews_admin.sql)
+export type Content = { profile: Profile; experiences: Experience[]; projects: Project[]; reviews: Review[] | null };
 
 export const fallbackContent: Content = {
+  reviews: null,
   profile: {
     name: "Liasu Afeez Babatunde",
     brand: "Babs Digitals",
@@ -123,17 +127,30 @@ export const fallbackContent: Content = {
   ],
 };
 
+// Screenshots that ship with the site (client/public/projects), used for the built-in content
+// and until 0002_reviews_admin.sql copies them into the database. After that, the admin page is in charge of images.
+const localShots: Record<string, string[]> = {
+  "fbi-collections": ["/projects/fbi-collections-home.webp", "/projects/fbi-collections-shop.webp", "/projects/fbi-collections-product.webp"],
+  taskduty: ["/projects/taskduty-home.webp", "/projects/taskduty-login.webp", "/projects/taskduty-register.webp"],
+  worknest: ["/projects/worknest-about.webp", "/projects/worknest-register.webp", "/projects/worknest-contact.webp"],
+};
+
+const withShots = (content: Content): Content => ({
+  ...content,
+  projects: content.projects.map((p) => (p.images?.length ? p : { ...p, images: localShots[p.slug] ?? [] })),
+});
+
 // Server-side fetch, re-checked every 10 minutes (ISR). Falls back if the API is down or not set.
 export async function getContent(): Promise<Content> {
   const apiUrl = process.env.API_URL;
-  if (!apiUrl) return fallbackContent;
+  if (!apiUrl) return withShots(fallbackContent);
   try {
     const res = await fetch(`${apiUrl}/api/v1/content`, { next: { revalidate: 600 } });
     if (!res.ok) throw new Error(`API ${res.status}`);
     const json = (await res.json()) as { data: Content };
-    return json.data;
+    return json.data.reviews ? json.data : withShots({ ...json.data, reviews: null });
   } catch (err) {
     console.error("Content API unavailable, using fallback content.", err);
-    return fallbackContent;
+    return withShots(fallbackContent);
   }
 }

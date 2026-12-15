@@ -28,4 +28,5 @@ export const keys = {
   },
 
   adminToken: process.env.ADMIN_TOKEN ?? "",
+  adminPassword: process.env.ADMIN_PASSWORD ?? "",
 };

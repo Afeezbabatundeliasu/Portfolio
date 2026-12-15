@@ -43,7 +43,7 @@ export function ProjectList({ items }: { items: Project[] }) {
                 <TagList tags={p.tags} label="Technologies used" />
               </div>
               <div className="sm:col-span-2 sm:order-1 sm:mt-1">
-                <ProjectSlideshow images={p.images} title={p.title} />
+                <ProjectSlideshow images={p.images} title={p.title} offset={i * 900} />
               </div>
             </div>
           </Reveal>
